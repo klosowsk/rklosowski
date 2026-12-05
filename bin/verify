@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Does this checkout work? Builds the site as it goes live and opens every page in a browser. Needs only Docker.
+# A picture of each page ends up in .verify/pages.
+#   bin/verify            what follows goes to Playwright
+#   bin/verify up|down    leaves a copy running to look at; removes it
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+dc() { docker compose -f compose.test.yaml --profile tests "$@"; }
+name() { export COMPOSE_PROJECT_NAME=$1 VERIFY_IMAGE=$1 COMPOSE_PROGRESS=quiet; }
+clean() { dc down -v --remove-orphans --rmi local; docker image rm "$VERIFY_IMAGE" >/dev/null 2>&1 || true; }
+id="$(basename "$PWD" | tr -cd 'a-z0-9-')-$(pwd -P | cksum | cut -d' ' -f1)"
+
+case "${1:-}" in
+  up) name "qa-$id"; dc up -d --wait --build web; echo "http://$(dc port web 3000)"; exit ;;
+  down) name "qa-$id"; clean; exit ;;
+esac
+
+name "verify-$$-$id"
+out=.verify
+rm -rf "$out"; mkdir -p "$out"
+finish() {
+  local code=$?
+  dc logs --no-color web >"$out/web.log" 2>&1 || true
+  clean >/dev/null 2>&1 || true
+  [ "$code" = 0 ] && echo "✓ verified" || echo "✗ failed (exit $code): see $out/"
+  exit "$code"
+}
+trap finish EXIT
+
+dc build
+dc up -d --wait --no-build web
+failed=0
+dc run -T --name "$COMPOSE_PROJECT_NAME-e2e" e2e npx playwright test "$@" || failed=1
+docker cp -q "$COMPOSE_PROJECT_NAME-e2e:/e2e/results/." "$out/" || true
+docker rm -f "$COMPOSE_PROJECT_NAME-e2e" >/dev/null 2>&1 || true
+exit "$failed"

@@ -7,3 +7,5 @@ node_modules
 *.log
 .env*
 .DS_Store
+e2e
+.verify

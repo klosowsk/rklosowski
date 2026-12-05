@@ -60,8 +60,6 @@ const en = {
       heading: "tl;dr",
       summary:
         "I've worked in software for a while, usually close to development, product, infrastructure, and startups. I've worked across web, mobile, blockchain, DevOps, and AI. I like taking ideas from zero to product, then pushing them until they can become an investment, a business, or an exit. I had an exit with Teleporting. These days, I'm especially interested in agents, tools for builders, and data that's easier to use.",
-      // Linked company handle inside the summary (kept clickable around the text).
-      govworxLabel: "@govworx",
       jobs: [
         { title: "Software engineer", company: "@govworx", date: "2025-present" },
         { title: "Software engineer", company: "@tyb", date: "2021-2025" },
