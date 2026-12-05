@@ -58,7 +58,6 @@ const pt: Dictionary = {
       heading: "tl;dr",
       summary:
         "Trabalho com software há alguns anos, quase sempre perto de desenvolvimento, produto, infraestrutura e startups. Já mexi com web, mobile, blockchain, DevOps e IA. Gosto de tirar ideias do papel, transformar projetos em produto e acelerar até virar investimento, negócio ou exit. Tive um exit com a Teleporting. Hoje meu interesse está muito em agentes, ferramentas para builders e dados mais fáceis de usar.",
-      govworxLabel: "@govworx",
       jobs: [
         { title: "Engenheiro de software", company: "@govworx", date: "2025-presente" },
         { title: "Engenheiro de software", company: "@tyb", date: "2021-2025" },

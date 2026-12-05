@@ -1,0 +1,12 @@
+# The site as it goes live, for tests (bin/verify). The browser shares its network, so both are on localhost.
+services:
+  web:
+    image: ${VERIFY_IMAGE:-site-verify}
+    build: .
+    ports: ["127.0.0.1::3000"] # a free port of this machine, for this machine only
+    healthcheck: { test: "wget -qO- http://127.0.0.1:3000 >/dev/null", interval: 2s, retries: 30 }
+  e2e:
+    profiles: [tests]
+    build: ./e2e
+    network_mode: service:web
+    ipc: host

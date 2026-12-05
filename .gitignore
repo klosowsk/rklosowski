@@ -43,3 +43,7 @@ docker-compose.yml
 
 # private working folder (content backlog, screenshots, validation artifacts — never committed)
 /.private/
+
+# bin/verify
+/.verify/
+/.playwright-cli/
