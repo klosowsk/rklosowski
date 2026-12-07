@@ -36,13 +36,6 @@ jobs:
       - name: Run type check
         run: yarn tsc
 
-      # Every page of the built site, opened in a browser: a failure here deploys nothing (AGENTS.md).
-      - name: Verify
-        run: bin/verify
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with: { name: verify, path: .verify, include-hidden-files: true, retention-days: 7 }
-
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
 

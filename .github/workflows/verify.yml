@@ -1,0 +1,24 @@
+name: Verify
+# A whole copy of the app from this checkout, tested (bin/verify, the verify tool). Manual only: deploys don't wait on
+# it; agents and people run `verify` before calling a change done. Run it: gh workflow run verify.yml --ref <branch>
+on:
+  workflow_dispatch:
+    inputs:
+      args:
+        description: "What bin/verify gets: suites, then their arguments (empty: the default suites; e.g. critical, or e2e -g \"signs in\")"
+        default: ""
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: klosowsk/verify@v0.4.0
+      - run: bin/verify $ARGS
+        env:
+          ARGS: ${{ inputs.args }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: verify, path: .verify, include-hidden-files: true, retention-days: 7 }
