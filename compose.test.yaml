@@ -10,3 +10,15 @@ services:
     build: ./e2e
     network_mode: service:web
     ipc: host
+
+# What the `verify` tool needs to know (it ignores everything above; Docker ignores this block).
+x-verify:
+  name: rklosowski
+  network: web
+  build: [web]
+  start: [web]
+  open: http://localhost:3000
+  logs: [web]
+  suites:
+    e2e: { service: e2e, command: [npx, playwright, test], results: /e2e/results, args: true }
+  default: [e2e]
