@@ -1,4 +1,6 @@
 name: Push Docker Image
+# Builds and pushes the image, then bumps its tag in the GitOps repository, which rolls it out. Where is configuration:
+#   variables  GITOPS_REPO (ssh URL), GITOPS_PATH (manifests' directory); secret GITOPS_DEPLOY_KEY (write deploy key there)
 
 on:
   push:
@@ -57,22 +59,20 @@ jobs:
             klosowsk/rklosowski:${{ env.TAG }}
             klosowsk/rklosowski:latest
 
-      - name: Update k3s-homelab manifests (GitOps)
+      - name: Bump the image tag (GitOps)
         env:
-          K3S_HOMELAB_PAT: ${{ secrets.K3S_HOMELAB_PAT }}
+          GITOPS_REPO: ${{ vars.GITOPS_REPO }}
+          GITOPS_PATH: ${{ vars.GITOPS_PATH }}
+          DEPLOY_KEY: ${{ secrets.GITOPS_DEPLOY_KEY }}
         run: |
-          set -euxo pipefail
-          git clone --depth 1 \
-            "https://x-access-token:${K3S_HOMELAB_PAT}@github.com/klosowsk/k3s-homelab.git" /tmp/k3s-homelab
-          cd /tmp/k3s-homelab
-          sed -i "s|image: klosowsk/rklosowski:.*|image: klosowsk/rklosowski:${TAG}|g" \
-            argocd-apps/rklosowski/deployment.yaml
-          if git diff --quiet; then
-            echo "rklosowski image already points at ${TAG}"
-            exit 0
-          fi
+          set -euo pipefail
+          install -m 600 /dev/null ~/.gitops-key && printf '%s\n' "$DEPLOY_KEY" > ~/.gitops-key
+          export GIT_SSH_COMMAND="ssh -i ~/.gitops-key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          git clone -q --depth 1 "$GITOPS_REPO" "$RUNNER_TEMP/gitops"
+          cd "$RUNNER_TEMP/gitops"
+          sed -i "s|image: klosowsk/rklosowski:.*|image: klosowsk/rklosowski:${TAG}|g" "$GITOPS_PATH/deployment.yaml"
+          if git diff --quiet; then echo "rklosowski image already points at ${TAG}"; exit 0; fi
           git config user.name "rklosowski-ci"
           git config user.email "ci@rklosowski.com"
-          git add argocd-apps/rklosowski/deployment.yaml
-          git commit -m "deploy: rklosowski ${TAG}"
-          git push
+          git commit -qam "deploy: rklosowski ${TAG}"
+          for i in 1 2 3; do git push -q && break; git pull -q --rebase; done
