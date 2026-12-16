@@ -7,27 +7,31 @@ excerpt: "Receber, compartilhar e enviar pelo seu domínio com o Cloudflare e o 
 canonicalUrl: https://blog.rklosowski.com/email-com-dominio-proprio-sem-google-workspace/
 ---
 
-Eu precisava de um `contato@` para um projeto paralelo. Duas pessoas deveriam receber, e as respostas deveriam sair pelo domínio do projeto, não pelo meu Gmail pessoal.
+Todo projeto paralelo chega naquela hora em que precisa de um e-mail.
 
-A resposta de sempre é o Google Workspace, pago por usuário, por mês. Justo para uma empresa. Um pouco demais para um projeto com duas pessoas e um endereço compartilhado.
+Você compra o domínio, sobe uma landing page e aí alguém tem que responder o `contato@`. No meu caso tinha um detalhe a mais: somos dois, os dois precisavam receber tudo, e a resposta tinha que sair pelo domínio do projeto. Nada passa mais seriedade do que uma resposta vinda do Gmail pessoal do fundador.
 
-Meus domínios já estavam no Cloudflare, então montei tudo por lá e continuei usando o Gmail que já fica aberto o dia inteiro.
+Dava para pagar o Google Workspace, mas ele cobra por usuário, por mês, e eu só queria um endereço. Meus domínios já estavam no Cloudflare e meu Gmail já fica aberto o dia inteiro, então liguei uma coisa na outra.
 
-## Receber
+Se você vive criando coisa pequena, provavelmente vai precisar disso mais de uma vez: um `suporte@` para um app, um `oi@` para uma landing page, um endereço para aquele projeto que talvez nem passe deste mês. Depois do primeiro domínio, o próximo é basicamente repetir alguns cliques.
 
-Essa é a parte fácil. No Cloudflare, ative o **Email Routing** do domínio e crie uma regra:
+## Fazendo o e-mail chegar
+
+O Cloudflare tem o **Email Routing**, que é gratuito. Ative no domínio e crie uma regra:
 
 ```
 contato@exemplo.com → voce@gmail.com
 ```
 
-O destino precisa confirmar uma vez um e-mail do Cloudflare. O roteamento é gratuito.
+O Cloudflare manda um e-mail de confirmação para o seu Gmail, você clica uma vez e pronto: as mensagens começam a cair na caixa de entrada que você já olha.
 
-Um aviso: o Email Routing assume os registros MX do domínio. Se ele já tem caixas de e-mail em outro lugar, elas param de receber. Deixei outro domínio quieto exatamente por isso.
+Só tome cuidado se o domínio já tiver caixas de e-mail em outro lugar. O Email Routing assume os registros MX, e elas param de receber. Tenho outro domínio nessa situação e nem mexi nele.
 
-## Compartilhar com outra pessoa
+## Duas pessoas, um endereço
 
-Uma regra aceita um destino só. Para duas pessoas, aponte a regra para um Email Worker:
+Fui colocar a segunda pessoa na regra e descobri que cada regra só aceita um destino.
+
+Só que ela também pode apontar para um Worker, então dá para resolver com algumas linhas de JavaScript:
 
 ```js
 const DESTINATIONS = ["voce@gmail.com", "socio@gmail.com"];
@@ -46,19 +50,31 @@ export default {
 };
 ```
 
-O `allSettled` está ali para que um problema em um endereço não impeça a outra pessoa de receber.
+Usei `allSettled` porque, se uma das caixas recusar a mensagem, a outra pessoa recebe do mesmo jeito.
 
-Cada destino precisa ser confirmado antes. Depois, troque a ação da regra de "Send to an email" para "Send to a Worker". Ele roda dentro da cota normal de Workers, que no plano grátis é de 100 mil execuções por dia. Não espero ficar tão popular.
+Os dois endereços precisam estar confirmados no Cloudflare. Depois é só editar a regra e trocar "Send to an email" por "Send to a Worker". Isso usa a cota normal de Workers, que no plano grátis é de 100 mil execuções por dia. Não espero ficar tão popular.
 
-## Enviar
+![Regras de roteamento no Cloudflare: um endereço vai para o Gmail, o outro para um Worker](/blog/images/2026/12/email-routing-rules-pt.webp)
 
-Receber é metade do caminho. Se você responde pelo endereço pessoal, acabou o encanto.
+Com o e-mail passando por um Worker, encaminhar é só uma das coisas que dá para fazer. O mesmo código poderia descartar mensagens daquele remetente que você não aguenta mais, ou chamar um webhook quando alguém escrever para o `suporte@`. Eu só precisava encaminhar, então parei por aí.
 
-O Cloudflare também tem o **Email Sending**, com SMTP. É a peça que o Gmail precisa.
+## Respondendo como o projeto
 
-1. No Email Sending, habilite o domínio. O Cloudflare mostra os registros de DNS antes de adicionar.
-2. Crie um token de API com uma única permissão: **Email Sending: Edit**.
-3. No Gmail do computador, vá em Configurações → Contas e importação → Enviar e-mail como → Adicionar outro endereço de e-mail.
+Até aqui você já recebe, mas, se clicar em responder, a mensagem ainda sai pelo seu endereço pessoal.
+
+O Gmail consegue enviar por outro endereço, desde que você dê a ele um servidor SMTP. O Cloudflare tem um, no **Email Sending**:
+
+1. Habilite o domínio no Email Sending. O Cloudflare mostra os registros de DNS antes de adicionar.
+
+   ![Um domínio habilitado no Cloudflare Email Sending](/blog/images/2026/12/email-sending-domain-pt.webp)
+2. Crie um token de API com uma permissão só, **Email Sending: Edit**. Ele vai ser a senha, então guarde em um lugar seguro.
+
+   ![Permissão Email Sending do token, só com Edit marcado](/blog/images/2026/12/email-token-permission.webp)
+3. Abra o Gmail no computador e vá em Configurações → Contas e importação → Enviar e-mail como → Adicionar outro endereço de e-mail.
+
+   ![Janela do Gmail com o nome e o novo endereço de e-mail](/blog/images/2026/12/gmail-add-address-pt.webp)
+
+Na tela seguinte, o Gmail pede o servidor. Preencha assim:
 
 | Campo | Valor |
 |---|---|
@@ -68,20 +84,28 @@ O Cloudflare também tem o **Email Sending**, com SMTP. É a peça que o Gmail p
 | Usuário | `api_token` |
 | Senha | o token que você criou |
 
-O usuário é mesmo o texto `api_token`. E é SSL, não TLS: a opção "TLS" do Gmail significa STARTTLS na porta 587, que o Cloudflare não aceita.
+![Formulário SMTP do Gmail com o servidor do Cloudflare, porta 465 e SSL](/blog/images/2026/12/gmail-smtp-pt.webp)
 
-O Gmail manda um código de confirmação para o endereço novo, que chega pelo roteamento que você acabou de montar. A partir daí, o campo **De** vira uma lista.
+Duas coisas aí parecem erro, mas não são. O usuário é literalmente `api_token`, para todo mundo. E é SSL mesmo, ainda que TLS pareça mais moderno: o que o Gmail chama de "TLS" é STARTTLS na porta 587, que o Cloudflare não aceita.
 
-Também recomendo marcar a opção de responder pelo mesmo endereço em que a mensagem foi recebida. Senão você vai esquecer de trocar. Eu esqueceria.
+O Gmail então manda um código para o endereço novo, para confirmar que ele é seu. O código chega pelo roteamento que você acabou de montar, o que já serve de teste. Depois disso, dá para escolher o endereço no campo **De**.
+
+Aproveite que está nessa tela e marque a opção de responder pelo mesmo endereço em que a mensagem foi recebida. Senão você vai esquecer de trocar. Eu esqueceria.
+
+![Configurações do Gmail com o novo endereço e a opção de responder pelo mesmo endereço](/blog/images/2026/12/gmail-send-as-pt.webp)
 
 ## Antes de copiar
 
-- **Enviar para qualquer pessoa exige o plano pago de Workers**, a partir de US$ 5 por mês para a conta inteira. Ele inclui 3 mil e-mails por mês. No plano grátis, só dá para enviar a endereços que você verificou.
-- **Também existe um limite diário.** O meu é de 200 e-mails por dia, dividido entre todos os domínios da conta, incluindo os e-mails que meus apps enviam.
-- **O token não fica preso a um domínio.** Ele consegue enviar por qualquer domínio habilitado na conta. Não compartilhe. Crie um por pessoa, para poder revogar um sem quebrar o outro.
-- **Confira o registro DMARC.** O Cloudflare sugeriu `p=reject` no meu, o que pede aos outros servidores que recusem e-mails daquele domínio que falhem na autenticação. Se outro serviço já envia pelo seu domínio, resolva isso antes.
-- **Quem recebe o endereço consegue redefinir a senha** das contas criadas com ele. Escolha essas pessoas com isso em mente.
+**Enviar não é de graça.** Para mandar e-mail para qualquer pessoa, você precisa do plano pago de Workers, a partir de US$ 5 por mês. No plano grátis, só dá para enviar a endereços que você verificou. A parte boa para quem tem vários projetos é que os US$ 5 valem para a conta inteira, com 3 mil e-mails por mês.
 
-Isso não substitui o Workspace. Não tem caixa compartilhada, não tem agenda, e você não vê se a outra pessoa já respondeu.
+**Também tem um limite diário.** O meu é de 200 e-mails, somando todos os domínios e o que meus apps enviam. Para responder gente, sobra. Só não conte com isso para a newsletter de lançamento.
 
-Mas, para um projeto pequeno que só precisa parecer ele mesmo ao responder um e-mail, é suficiente.
+**O token vale para todos os domínios habilitados na conta.** Se vocês são dois, crie um para cada. Assim dá para revogar um sem quebrar o outro, e ninguém precisa colar senha no WhatsApp.
+
+**Olhe o registro DMARC antes de aceitar.** O Cloudflare sugeriu `p=reject` no meu, o que pede aos outros servidores que recusem e-mails do seu domínio que falhem na autenticação. Se outro serviço já envia por esse domínio, resolva isso antes, ou esses e-mails podem começar a sumir.
+
+**Pense bem em quem está na lista.** Quem recebe o `contato@` também consegue redefinir a senha de qualquer conta criada com ele.
+
+Você também não ganha caixa compartilhada nem agenda, e não dá para ver se a outra pessoa já respondeu. Ainda sobra o bom e velho "você respondeu aquele?". Quando isso começar a incomodar, provavelmente é hora de pagar o Workspace.
+
+Até lá, para um projeto pequeno que só precisa parecer ele mesmo ao responder um e-mail, é suficiente. E, quando o próximo projeto precisar de um `contato@`, já está tudo pronto.
