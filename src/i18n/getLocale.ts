@@ -1,20 +1,27 @@
-import { cookies, headers } from "next/headers";
-import { defaultLocale, isLocale, LOCALE_COOKIE, type Locale } from "./config";
-import { getDictionary } from "./dictionaries";
+import { headers } from "next/headers";
+import {
+  blogPath,
+  defaultLocale,
+  homePath,
+  PATH_HEADER,
+  type Locale,
+} from "./config";
+import { findPost } from "@/lib/posts";
 
-// Resolves the active locale for the current request: the `locale` cookie wins,
-// falling back to the browser's Accept-Language. Calling this opts the route
-// into dynamic rendering (cookies()/headers() are request-scoped) — intended,
-// so the same URL can serve either language without a locale path segment.
-export function getLocale(): Locale {
-  const cookieLocale = cookies().get(LOCALE_COOKIE)?.value;
-  if (isLocale(cookieLocale)) return cookieLocale;
-
-  const accept = (headers().get("accept-language") ?? "").toLowerCase();
-  return accept.startsWith("pt") ? "pt" : defaultLocale;
+// The language of a page comes from its address only, never from cookies or
+// Accept-Language, so the same URL always returns the same HTML. Pages know
+// their own language; this is for the root layout's <html lang>, which isn't
+// told which page it wraps.
+export function localeOfPath(path: string): Locale {
+  const p = path.replace(/\/+$/, "") || "/";
+  if (p === homePath.pt || p === blogPath.pt) return "pt";
+  if (p.startsWith("/blog/")) {
+    const post = findPost(p.slice("/blog/".length));
+    if (post) return post.locale;
+  }
+  return defaultLocale;
 }
 
-export function getRequestDictionary() {
-  const locale = getLocale();
-  return { locale, t: getDictionary(locale) };
+export function getLocale(): Locale {
+  return localeOfPath(headers().get(PATH_HEADER) ?? "/");
 }

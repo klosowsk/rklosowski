@@ -2,8 +2,10 @@ import type { Dictionary } from "@/i18n/dictionaries";
 
 export default function AboutSection({
   t,
+  blogHref,
 }: {
   t: Dictionary["landing"]["about"];
+  blogHref: string;
 }) {
   return (
     <section className="flex flex-col space-y-4">
@@ -25,13 +27,13 @@ export default function AboutSection({
           @govworx
         </a>
         {t.buildingPost}&nbsp;
-        <a className="font-mono text-cyan-500" href="/blog">
+        <a className="font-mono text-cyan-500" href={blogHref}>
           {t.blogWord}
         </a>
         .
       </p>
       <div className="flex flex-wrap gap-4">
-        <a className="font-mono text-sm text-cyan-500" href="/blog">
+        <a className="font-mono text-sm text-cyan-500" href={blogHref}>
           {t.links.blog}
         </a>
         <a

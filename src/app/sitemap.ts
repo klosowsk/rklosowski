@@ -1,25 +1,43 @@
 import type { MetadataRoute } from "next";
-import { getAllPosts } from "@/lib/posts";
+import { findPost, getAllPosts } from "@/lib/posts";
+import { alternates, BLOG } from "@/lib/seo";
 
 export const dynamic = "force-static";
 
-// Canonical blog URLs live on the subdomain (same slugs as Ghost).
-const BASE = "https://blog.rklosowski.com";
+// hreflang links of a page, in the sitemap's shape (none for single versions).
+function languages(...args: Parameters<typeof alternates>) {
+  const langs = alternates(...args)?.languages as
+    | Record<string, string>
+    | undefined;
+  return langs ? { alternates: { languages: langs } } : {};
+}
 
+// The blog's indexed URLs, on the subdomain (same slugs as Ghost). Every URL is
+// the form that answers 200 without a redirect (no trailing slash, except /).
 export default function sitemap(): MetadataRoute.Sitemap {
-  const posts = getAllPosts();
+  const lists = { en: BLOG, pt: `${BLOG}/pt` };
   return [
-    {
-      url: `${BASE}/`,
+    ...(["en", "pt"] as const).map((locale) => ({
+      url: lists[locale],
       lastModified: new Date(),
-      changeFrequency: "weekly",
+      changeFrequency: "weekly" as const,
       priority: 0.8,
-    },
-    ...posts.map((p) => ({
-      url: `${BASE}/${p.slug}`,
-      lastModified: new Date(`${p.date}T00:00:00Z`),
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
+      ...languages(locale, lists),
     })),
+    ...getAllPosts().map((p) => {
+      const translation = p.translation ? findPost(p.translation) : undefined;
+      return {
+        url: p.canonicalUrl,
+        lastModified: new Date(`${p.date}T00:00:00Z`),
+        changeFrequency: "monthly" as const,
+        priority: 0.7,
+        ...languages(p.locale, {
+          [p.locale]: p.canonicalUrl,
+          ...(translation && {
+            [translation.locale]: translation.canonicalUrl,
+          }),
+        }),
+      };
+    }),
   ];
 }

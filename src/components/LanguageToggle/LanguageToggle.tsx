@@ -1,30 +1,18 @@
-"use client";
-
-import { useRouter } from "next/navigation";
-import { useTransition } from "react";
-import {
-  htmlLang,
-  locales,
-  LOCALE_COOKIE,
-  type Locale,
-} from "@/i18n/config";
+import Link from "next/link";
+import { hrefLang, locales, type Locale } from "@/i18n/config";
 
 const LABELS: Record<Locale, string> = { en: "EN", pt: "PT" };
 
-// Two-button PT/EN switch. Persists the choice in the `locale` cookie and
-// re-renders the server tree via router.refresh() — no navigation, no URL
-// change. <html lang> is updated immediately so it never lags the refresh.
-export default function LanguageToggle({ locale }: { locale: Locale }) {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
-
-  const set = (next: Locale) => {
-    if (next === locale) return;
-    document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
-    document.documentElement.lang = htmlLang[next];
-    startTransition(() => router.refresh());
-  };
-
+// EN · PT switch. Each language is another address (`versions`), so switching
+// is a plain link; a page with no version in the other language shows nothing.
+export default function LanguageToggle({
+  locale,
+  versions,
+}: {
+  locale: Locale;
+  versions: Partial<Record<Locale, string>>;
+}) {
+  if (!locales.some((l) => l !== locale && versions[l])) return null;
   return (
     <div
       className="flex items-center gap-1 font-mono text-xs"
@@ -34,19 +22,19 @@ export default function LanguageToggle({ locale }: { locale: Locale }) {
       {locales.map((l, i) => (
         <span key={l} className="flex items-center">
           {i > 0 && <span className="px-1 text-gray-400">·</span>}
-          <button
-            type="button"
-            onClick={() => set(l)}
-            disabled={pending}
-            aria-pressed={l === locale}
-            className={
-              l === locale
-                ? "text-cyan-500"
-                : "text-gray-500 transition-colors hover:text-cyan-500"
-            }
-          >
-            {LABELS[l]}
-          </button>
+          {l === locale ? (
+            <span aria-current="page" className="text-cyan-500">
+              {LABELS[l]}
+            </span>
+          ) : (
+            <Link
+              href={versions[l]!}
+              hrefLang={hrefLang[l]}
+              className="text-gray-500 transition-colors hover:text-cyan-500"
+            >
+              {LABELS[l]}
+            </Link>
+          )}
         </span>
       ))}
     </div>

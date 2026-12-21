@@ -2,7 +2,7 @@
 title: I Built Supabase with HA PostgreSQL on Kubernetes - And Why You Might Want To Self-Host
 slug: i-built-supabase-with-ha-postgresql-on-kubernetes-and-why-you-might-want-to-self-host-2
 date: '2025-11-02'
-canonicalUrl: https://blog.rklosowski.com/i-built-supabase-with-ha-postgresql-on-kubernetes-and-why-you-might-want-to-self-host-2/
+canonicalUrl: https://blog.rklosowski.com/i-built-supabase-with-ha-postgresql-on-kubernetes-and-why-you-might-want-to-self-host-2
 ---
 
 So I recently wrapped up this project that I've been tinkering with for a while. It's called **[Supabase HA Kubernetes](https://github.com/klosowsk/supabase-ha-kubernetes)**, and honestly, it started because I was frustrated with the existing options for running Supabase with high availability.

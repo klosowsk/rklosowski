@@ -3,8 +3,9 @@ title: "Menos ruído"
 slug: menos-ruido
 date: '2026-06-25'
 lang: pt
+translation: less-noise
 excerpt: "Uma nota curta sobre tecnologia, barulho e o que continua útil."
-canonicalUrl: https://blog.rklosowski.com/menos-ruido/
+canonicalUrl: https://blog.rklosowski.com/menos-ruido
 ---
 
 Tenho tentado olhar menos para o ruído em volta da tecnologia e mais para o que continua útil quando o barulho passa.

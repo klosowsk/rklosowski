@@ -3,8 +3,9 @@ title: "E-mail com domínio próprio sem Google Workspace"
 slug: email-com-dominio-proprio-sem-google-workspace
 date: '2026-12-15'
 lang: pt
+translation: custom-domain-email-without-google-workspace
 excerpt: "Receber, compartilhar e enviar pelo seu domínio com o Cloudflare e o Gmail que você já usa."
-canonicalUrl: https://blog.rklosowski.com/email-com-dominio-proprio-sem-google-workspace/
+canonicalUrl: https://blog.rklosowski.com/email-com-dominio-proprio-sem-google-workspace
 ---
 
 Todo projeto paralelo chega naquela hora em que precisa de um e-mail.

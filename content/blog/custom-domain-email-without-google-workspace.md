@@ -3,8 +3,9 @@ title: "Custom domain email without Google Workspace"
 slug: custom-domain-email-without-google-workspace
 date: '2026-12-15'
 lang: en
+translation: email-com-dominio-proprio-sem-google-workspace
 excerpt: "Receive, share and send from your own domain with Cloudflare and the Gmail you already have."
-canonicalUrl: https://blog.rklosowski.com/custom-domain-email-without-google-workspace/
+canonicalUrl: https://blog.rklosowski.com/custom-domain-email-without-google-workspace
 ---
 
 Every side project gets to the point where it needs an email address.

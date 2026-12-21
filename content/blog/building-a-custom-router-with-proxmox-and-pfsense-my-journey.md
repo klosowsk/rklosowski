@@ -3,7 +3,7 @@ title: 'Building a Custom Router with Proxmox and pfSense: My Journey'
 slug: building-a-custom-router-with-proxmox-and-pfsense-my-journey
 date: '2024-10-01'
 coverImage: /blog/images/2024/10/web-after-bridge-2.webp
-canonicalUrl: https://blog.rklosowski.com/building-a-custom-router-with-proxmox-and-pfsense-my-journey/
+canonicalUrl: https://blog.rklosowski.com/building-a-custom-router-with-proxmox-and-pfsense-my-journey
 ---
 
 When I decided to upgrade my home network, I wanted more control and flexibility than a standard router could offer. Since I already had Proxmox up and running with a few VMs, I thought, why not turn one of my existing computers into a custom-built router using pfSense? With a new dual-port NIC card, I set out to virtualize the whole thing as a Proxmox VM and take full advantage of the setup I already had.

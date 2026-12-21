@@ -2,7 +2,7 @@
 title: "Specs for an executor with amnesia"
 slug: why-i-built-lisa-a-project-manager-for-the-age-of-ai-agents
 date: '2026-01-19'
-canonicalUrl: https://blog.rklosowski.com/why-i-built-lisa-a-project-manager-for-the-age-of-ai-agents/
+canonicalUrl: https://blog.rklosowski.com/why-i-built-lisa-a-project-manager-for-the-age-of-ai-agents
 ---
 
 ![](/blog/images/2026/01/IMG_5916.webp)

@@ -2,7 +2,7 @@
 title: Wireguard in Proxmox LXC containers
 slug: wireguard-in-proxmox-lxc-containers
 date: '2024-07-30'
-canonicalUrl: https://blog.rklosowski.com/wireguard-in-proxmox-lxc-containers/
+canonicalUrl: https://blog.rklosowski.com/wireguard-in-proxmox-lxc-containers
 ---
 
 WireGuard has revolutionized the VPN landscape with its simplicity, high performance, and robust security features. As a lightweight and modern VPN solution, WireGuard is ideal for various applications, from securing personal communications to protecting corporate networks. Proxmox, a powerful open-source platform for enterprise virtualization, provides an excellent environment for running isolated and efficient Linux containers (LXC).
