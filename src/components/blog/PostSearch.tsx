@@ -10,35 +10,27 @@ interface Item {
   date: string;
   excerpt?: string;
   readingMinutes: number;
-  languages: Locale[];
 }
 
 interface Labels {
   searchPlaceholder: string;
   noPosts: string;
-  filterAll: string;
-  filterEn: string;
-  filterPt: string;
   minRead: string;
 }
 
-type LangFilter = "all" | Locale;
-
 export default function PostSearch({
   posts,
-  initialLocale,
+  locale,
   labels,
 }: {
   posts: Item[];
-  initialLocale: Locale;
+  locale: Locale;
   labels: Labels;
 }) {
   const [q, setQ] = useState("");
-  // Default to the active site language; the user can widen to "all" or switch.
-  const [langFilter, setLangFilter] = useState<LangFilter>(initialLocale);
 
   const fmt = (d: string) =>
-    new Date(`${d}T00:00:00`).toLocaleDateString(intlLocale[initialLocale], {
+    new Date(`${d}T00:00:00`).toLocaleDateString(intlLocale[locale], {
       year: "numeric",
       month: "long",
       day: "numeric",
@@ -47,38 +39,12 @@ export default function PostSearch({
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
     return posts.filter(
-      (p) =>
-        (langFilter === "all" || p.languages.includes(langFilter)) &&
-        (!s || `${p.title} ${p.excerpt ?? ""}`.toLowerCase().includes(s)),
+      (p) => !s || `${p.title} ${p.excerpt ?? ""}`.toLowerCase().includes(s),
     );
-  }, [q, langFilter, posts]);
-
-  const filterOptions: { value: LangFilter; label: string }[] = [
-    { value: "all", label: labels.filterAll },
-    { value: "en", label: labels.filterEn },
-    { value: "pt", label: labels.filterPt },
-  ];
+  }, [q, posts]);
 
   return (
     <div>
-      <div className="mb-2 flex items-center gap-1 font-mono text-xs">
-        {filterOptions.map((opt) => (
-          <button
-            key={opt.value}
-            type="button"
-            onClick={() => setLangFilter(opt.value)}
-            aria-pressed={langFilter === opt.value}
-            className={`rounded-md px-2.5 py-1 transition-colors ${
-              langFilter === opt.value
-                ? "bg-cyan-500 text-white"
-                : "text-gray-500 hover:text-cyan-500"
-            }`}
-          >
-            {opt.label}
-          </button>
-        ))}
-      </div>
-
       <input
         type="search"
         value={q}
@@ -102,7 +68,6 @@ export default function PostSearch({
               >
                 <span className="font-mono text-xs text-gray-500">
                   {fmt(p.date)} · {p.readingMinutes} {labels.minRead}
-                  {p.languages.length === 1 ? ` · ${p.languages[0].toUpperCase()}` : ""}
                 </span>
                 <span className="text-lg font-bold transition-colors group-hover:text-cyan-500">
                   {p.title}

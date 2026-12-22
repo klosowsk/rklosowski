@@ -3,8 +3,9 @@ title: "Less noise"
 slug: less-noise
 date: '2026-06-25'
 lang: en
+translation: menos-ruido
 excerpt: "A short note on technology, noise, and what stays useful."
-canonicalUrl: https://blog.rklosowski.com/less-noise/
+canonicalUrl: https://blog.rklosowski.com/less-noise
 ---
 
 I've been trying to pay less attention to the noise around technology and more attention to what stays useful after the buzz fades.

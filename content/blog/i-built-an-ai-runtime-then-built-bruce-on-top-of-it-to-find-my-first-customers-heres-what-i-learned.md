@@ -2,7 +2,7 @@
 title: "Cold email is cooked"
 slug: i-built-an-ai-runtime-then-built-bruce-on-top-of-it-to-find-my-first-customers-heres-what-i-learned
 date: '2026-02-24'
-canonicalUrl: https://blog.rklosowski.com/i-built-an-ai-runtime-then-built-bruce-on-top-of-it-to-find-my-first-customers-heres-what-i-learned/
+canonicalUrl: https://blog.rklosowski.com/i-built-an-ai-runtime-then-built-bruce-on-top-of-it-to-find-my-first-customers-heres-what-i-learned
 ---
 
 I've been building an AI runtime engine for the past few months.

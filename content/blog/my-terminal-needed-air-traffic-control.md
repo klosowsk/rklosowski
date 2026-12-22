@@ -2,7 +2,7 @@
 title: "My terminal needed air traffic control"
 slug: my-terminal-needed-air-traffic-control
 date: '2026-06-23'
-canonicalUrl: https://blog.rklosowski.com/my-terminal-needed-air-traffic-control/
+canonicalUrl: https://blog.rklosowski.com/my-terminal-needed-air-traffic-control
 ---
 
 I have a bad habit: when a tool makes me faster, I immediately use that speed to create a new mess.

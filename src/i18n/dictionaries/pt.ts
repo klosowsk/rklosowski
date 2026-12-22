@@ -107,9 +107,6 @@ const pt: Dictionary = {
         "E aí! Eu sou o Rodrigo, engenheiro de software das terras ensolaradas do Brasil 🇧🇷, escrevendo sobre os projetos, experimentos de homelab e ideias com que fico mexendo 💡",
       searchPlaceholder: "Buscar posts…",
       noPosts: "Nenhum post encontrado.",
-      filterAll: "Todos",
-      filterEn: "EN",
-      filterPt: "PT",
       minRead: "min de leitura",
     },
     post: {

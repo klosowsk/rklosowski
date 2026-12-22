@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { PATH_HEADER } from "@/i18n/config";
 
 // Slugs that changed since the Ghost migration -> permanent redirect to the new
 // slug so the old indexed URLs keep working.
@@ -7,19 +8,13 @@ const SLUG_REDIRECTS: Record<string, string> = {
     "replace-redux-with-context-api-and-hooks",
 };
 
-// Seed the `locale` cookie from Accept-Language on first visit, so the chosen
-// language is deterministic for later requests and the toggle has a value to
-// override. Only sets it when absent; never overrides an existing choice.
-function seedLocale(req: NextRequest, res: NextResponse): NextResponse {
-  if (!req.cookies.get("locale")) {
-    const accept = (req.headers.get("accept-language") || "").toLowerCase();
-    res.cookies.set("locale", accept.startsWith("pt") ? "pt" : "en", {
-      path: "/",
-      maxAge: 31536000,
-      sameSite: "lax",
-    });
-  }
-  return res;
+// Tells the root layout which page is being rendered, so the page's language can
+// come from its address (src/i18n/getLocale.ts). Overwrites any value the
+// visitor sent.
+function withPath(req: NextRequest, path: string) {
+  const headers = new Headers(req.headers);
+  headers.set(PATH_HEADER, path);
+  return { request: { headers } };
 }
 
 // Serve the blog on the legacy subdomain (blog.rklosowski.com/<slug>) with the
@@ -45,7 +40,7 @@ export function middleware(req: NextRequest) {
     return NextResponse.redirect(url, 301);
   }
 
-  if (!isBlogHost) return seedLocale(req, NextResponse.next());
+  if (!isBlogHost) return NextResponse.next(withPath(req, p || "/"));
 
   if (p === "" || p === "/blog") {
     url.pathname = "/blog";
@@ -54,7 +49,7 @@ export function middleware(req: NextRequest) {
   } else {
     url.pathname = `/blog${p}`;
   }
-  return seedLocale(req, NextResponse.rewrite(url));
+  return NextResponse.rewrite(url, withPath(req, url.pathname));
 }
 
 export const config = {

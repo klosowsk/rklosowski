@@ -2,7 +2,7 @@
 title: An updated guide to installing React Native without Android Studio
 slug: an-updated-guide-to-installing-react-native-without-android-studio
 date: '2020-09-11'
-canonicalUrl: https://blog.rklosowski.com/an-updated-guide-to-installing-react-native-without-android-studio/
+canonicalUrl: https://blog.rklosowski.com/an-updated-guide-to-installing-react-native-without-android-studio
 ---
 
 Certainly, before setting up a React Native development environment you follow the [official facebook’s getting started guide](https://reactnative.dev/docs/environment-setup), which requires the Android Studio setup, but if you are not an Android native developer, you might want to skip its heavy installation, save some disk space, time and hack things around. 💻🤓

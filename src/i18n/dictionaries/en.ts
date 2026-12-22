@@ -109,9 +109,6 @@ const en = {
         "Hey there! I'm Rodrigo, a software engineer from the sunny lands of Brazil 🇧🇷, writing about the projects, homelab experiments, and ideas I tinker with 💡",
       searchPlaceholder: "Search posts…",
       noPosts: "No posts found.",
-      filterAll: "All",
-      filterEn: "EN",
-      filterPt: "PT",
       minRead: "min read",
     },
     post: {

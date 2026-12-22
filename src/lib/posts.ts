@@ -23,6 +23,11 @@ export interface Post {
   // Languages this post should appear under in the blog index. Declared via the
   // `lang` frontmatter (a string or an array); defaults to ["en"] when absent.
   languages: Locale[];
+  // The language the post is written in (the first of `languages`): the whole
+  // page, menu and dates included, is rendered in it.
+  locale: Locale;
+  // Slug of the same text in the other language (`translation` frontmatter).
+  translation?: string;
 }
 
 // Normalizes the `lang` frontmatter into a list of valid locales. Accepts
@@ -48,6 +53,7 @@ export function getPostSlugs(): string[] {
 export function getPostBySlug(slug: string): Post {
   const raw = fs.readFileSync(path.join(BLOG_DIR, `${slug}.md`), "utf8");
   const { data, content } = matter(raw);
+  const languages = normalizeLangs(data.lang);
   return {
     slug,
     title: data.title as string,
@@ -62,14 +68,27 @@ export function getPostBySlug(slug: string): Post {
       `https://blog.rklosowski.com/${slug}`,
     content,
     readingMinutes: readingMinutes(content),
-    languages: normalizeLangs(data.lang),
+    languages,
+    locale: languages[0],
+    translation: data.translation as string | undefined,
   };
+}
+
+// The post with this slug, or undefined when there is none (safe to call with
+// any path segment: only existing files are read).
+export function findPost(slug: string): Post | undefined {
+  return getPostSlugs().includes(slug) ? getPostBySlug(slug) : undefined;
 }
 
 export function getAllPosts(): Post[] {
   return getPostSlugs()
     .map(getPostBySlug)
     .sort((a, b) => (a.date < b.date ? 1 : -1));
+}
+
+// Posts listed in one language's blog index, newest first.
+export function getPostsIn(locale: Locale): Post[] {
+  return getAllPosts().filter((p) => p.languages.includes(locale));
 }
 
 export function formatDate(d: string, locale: Locale = defaultLocale): string {
